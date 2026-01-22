@@ -1,0 +1,163 @@
+<!-- 비디오 -->
+<div class="event-video-section">
+
+  <!-- MOBILE -->
+  <div class="mover">
+    <div class="event-video-wrap">
+      <!-- PNG 오버레이 -->
+      <img class="video-overlay" src="https://img.bstyle.kr/event/260123_video2.png" alt="overlay">
+
+      <!-- 비디오 -->
+      <video class="event-video" muted loop playsinline preload="auto">
+        <source src="https://img.bstyle.kr/event/260123_video.mp4" type="video/mp4">
+        브라우저가 비디오 재생을 지원하지 않습니다.
+      </video>
+
+      <!-- 재생 실패 fallback -->
+      <div class="event-video-fallback" aria-hidden="true"></div>
+    </div>
+  </div>
+
+</div>
+
+<style>
+/* 페이지 전체 배경 */
+html, body {
+  background: #000;
+  margin: 0;
+  padding: 0;
+}
+
+/* 섹션 */
+.event-video-section {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  background: #000;
+}
+
+/* mover */
+.mover {
+  background: #000;
+}
+
+/* 래퍼 */
+.event-video-wrap {
+  position: relative;
+  width: 100%;
+  max-width: 1024px;
+  margin: 0 auto;
+  padding: 0;
+  background: #000;
+  overflow: hidden;
+  line-height: 0;
+}
+
+/* 비디오 */
+.event-video {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #000;
+  margin: 0;
+  padding: 0;
+
+  opacity: 0;                 /* 재생 전 숨김 */
+  transition: opacity .2s ease;
+}
+
+/* 재생 시작되면 표시 */
+.event-video.is-playing {
+  opacity: 1;
+}
+
+/* iOS/Safari 기본 컨트롤 숨김 */
+.event-video::-webkit-media-controls {
+  display: none !important;
+}
+.event-video::-webkit-media-controls-start-playback-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+.event-video::-webkit-media-controls-play-button {
+  display: none !important;
+  -webkit-appearance: none;
+}
+
+/* PNG 오버레이 */
+.video-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  z-index: 2;
+  pointer-events: none;
+  display: block;
+}
+
+/* fallback */
+.event-video-fallback {
+  display: none;
+  width: 100%;
+  padding-top: 56.25%;
+  background: #000;
+}
+
+.event-video-wrap.is-error .event-video { display: none; }
+.event-video-wrap.is-error .event-video-fallback { display: block; }
+</style>
+
+<script>
+(function () {
+  var wraps = document.querySelectorAll('.event-video-wrap');
+
+  wraps.forEach(function (wrap) {
+    var v = wrap.querySelector('video');
+    if (!v) return;
+
+    // 모바일 자동재생 필수 세팅
+    v.muted = true;
+    v.defaultMuted = true;
+    v.setAttribute('muted', '');
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', '');
+    v.setAttribute('preload', 'auto');
+
+    var tryPlay = function () {
+      v.muted = true;
+      var p = v.play();
+      if (p && typeof p.catch === 'function') p.catch(function(){});
+    };
+
+    // 실제 재생되면 표시
+    v.addEventListener('playing', function () {
+      v.classList.add('is-playing');
+    });
+
+    // 재생 실패/정지 시 숨김 유지
+    v.addEventListener('pause', function () {
+      v.classList.remove('is-playing');
+    });
+
+    // 로딩 시마다 재시도
+    v.addEventListener('loadedmetadata', tryPlay);
+    v.addEventListener('loadeddata', tryPlay);
+    v.addEventListener('canplay', tryPlay);
+    v.addEventListener('canplaythrough', tryPlay);
+
+    // 백그라운드 복귀 시
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) tryPlay();
+    });
+
+    // 에러 처리
+    v.addEventListener('error', function () {
+      wrap.classList.add('is-error');
+    });
+
+    // 최초 시도
+    tryPlay();
+  });
+})();
+</script>
